@@ -1,0 +1,88 @@
+name: Build & Publish Windows .exe
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: write
+
+jobs:
+  unit-tests:
+    name: Pytest Unit Suite (${{ matrix.os }} / Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+
+      - name: Install core & test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install PySide6 pyqtgraph numpy psutil pytest tzdata
+
+      - name: Run deterministic unit tests
+        run: |
+          python -m pytest tests/test_unit_core.py -v
+
+  build-windows-exe:
+    name: Build & Publish PCPowerTracker-win64.zip
+    needs: unit-tests
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Windows dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate multi-resolution app.ico
+        run: |
+          python generate_icon.py
+
+      - name: Build Windows executable (--onedir)
+        run: |
+          python -m PyInstaller --noconfirm --onedir --windowed --uac-admin --icon app.ico --add-data "app.ico;." --collect-all HardwareMonitor --collect-all pythonnet --collect-all clr_loader --collect-all tzdata --hidden-import win32timezone --hidden-import win32pdh --hidden-import wmi --hidden-import pythoncom --name PCPowerTracker main.py
+
+      - name: Zip executable bundle
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "dist\PCPowerTracker\*" -DestinationPath "PCPowerTracker-win64.zip" -Force
+
+      - name: Upload build artifact to Actions run
+        uses: actions/upload-artifact@v4
+        with:
+          name: PCPowerTracker-win64
+          path: PCPowerTracker-win64.zip
+          retention-days: 14
+
+      - name: Update latest GitHub Release on every push to main
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Build (Windows x64)
+          files: PCPowerTracker-win64.zip
+          make_latest: true

@@ -1,0 +1,43 @@
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+
+# PyInstaller & Packaging Artifacts
+build/
+dist/
+*.spec
+*.exe
+*.msi
+
+# Python Bytecode & Caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local Databases, Logs & Exported User Data
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+*.csv
+
+# Generated Local Build Assets (rebuilt via generate_icon.py)
+app.ico
+
+# IDE & OS Metadata
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini

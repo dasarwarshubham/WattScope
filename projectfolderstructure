@@ -1,0 +1,18 @@
+PCPowerTracker\
+├── alerts.py                  # Milestone 3: UAC-safe tray notifications & alert cooldowns
+├── billing_engine.py          # Milestone 2: MERC FY 2026-27 MSEDCL LT-I(B) slabs, ToD & duty math
+├── build_exe.bat              # Milestone 4: Automated pytest + PyInstaller build script
+├── config.py                  # Milestone 1: Constants, paths, calibration & tariff defaults
+├── dashboard_ui.py            # Milestone 3: Full 3-tab analytics dashboard & pyqtgraph charts
+├── database.py                # Milestone 2: SQLite WAL persistence, stopwatch & CSV export
+├── hardware_detector.py       # Milestone 1: Auto Desktop/Laptop, RAPL, NVML, WMI & battery IOCTL
+├── main.py                    # Milestone 3: Single-instance mutex, Win32 power hooks & app loop
+├── power_modes.py             # Milestone 2: Eco/Balanced/Turbo CPU switcher, GPU cap & Task Scheduler
+├── process_tracker.py         # Milestone 1: Per-app CPU & PDH GPU engine power attribution
+├── README.md                  # Milestone 4: Prerequisites, setup, troubleshooting & licenses
+├── requirements.txt           # Milestone 4: Pinned Python package versions
+├── telemetry.py               # Milestone 1: Background QThread worker, power formulas & IST splits
+├── tray_ui.py                 # Milestone 3: Dynamic taskbar wattage icon, mini-pill & quick flyout
+└── tests\
+    ├── test_hardware_smoke.py # Milestone 4: Live Windows hardware integration smoke tests
+    └── test_unit_core.py      # Milestone 4: Fast mocked unit tests (formulas, splits, billing)
