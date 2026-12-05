@@ -1,31 +1,32 @@
-# PC Power Tracker (Windows 10/11 — Maharashtra Tariff Edition)
+# ⚡ WattScope (PC Power Tracker)
 
-A Windows desktop application built in Python (`PySide6` + `LibreHardwareMonitorLib` + `SQLite`) that tracks live PC and laptop power consumption in Watts, attributes per-application CPU/GPU electricity usage, displays live wattage directly on the Windows Taskbar, and calculates daily and monthly electricity bills using **MERC's FY 2026–27 MSEDCL LT-I(B) residential tariff rules** (INR `₹`).
+[![CI Build](https://github.com/dasarwarshubham/WattScope/actions/workflows/ci.yml/badge.svg)](https://github.com/dasarwarshubham/WattScope/actions/workflows/ci.yml)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20x64-0078D4?logo=windows)](https://dasarwarshubham.github.io/WattScope/)
+[![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![License](https://img.shields.io/badge/License-LGPL--3.0-22C55E)](LICENSE)
 
----
+**WattScope** is a lightweight Windows 10/11 desktop utility that monitors real-time PC wattage in your System Tray, attributes energy usage to individual running applications, and calculates electricity bills using progressive slab tariffs.
 
-## Key Features
-
-- **Zero-Config Desktop & Laptop Auto-Detection:** Automatically detects whether it is running on a desktop PC or a laptop at startup and adapts power equations, offsets, and capacity gauges automatically.
-- **Plug-and-Play Future Discrete GPU Support:** Runs cleanly today on integrated graphics (`Intel UHD / Iris / AMD Radeon iGPU`) and automatically detects an NVIDIA, AMD, or Intel Arc discrete GPU the first time you boot with one installed—logging `gpu_watts` separately and revealing GPU power-limit controls with zero code updates.
-- **Non-Overlapping Hardware Telemetry:** Reads `CPU Package` RAPL sensors (without double-counting cores or iGPU), discrete GPU board power (`NVML` / `LibreHardwareMonitorLib`), and laptop Smart Battery signed charge/discharge rates (`IOCTL_BATTERY_QUERY_STATUS`).
-- **Multi-Monitor Auto-Detection & Session Display Sleep Hook:** Detects external monitors via WMI/EDID (excluding internal laptop screens from double-counting) and drops external monitor draw to `0.5W` standby automatically when Windows turns off the display (`GUID_SESSION_DISPLAY_STATUS`).
-- **Live Windows Taskbar Readout + Dual UI:**
-  - Color-coded numeric wattage tray icon updating every 2 seconds + optional always-on-top **Floating Taskbar Mini-Pill** for Windows 11.
-  - **System Tray Quick Flyout (Single-Click):** Live component breakdown, PSU DC headroom or Battery Health bar, today/cycle cost, Eco/Balanced/Turbo CPU switcher, GPU power-limit slider, and persistent **Session Run Meter**.
-  - **Full Analytics Dashboard (Double-Click):** 60-second live sparkline, **Top Power Hogs** (per-app CPU+GPU cost breakdown), 30-day & 12-month bar charts, stacked CPU vs. GPU upgrade comparison, CSV export, and tariff settings.
-- **MERC FY 2026–27 MSEDCL LT-I(B) Residential Billing Engine:**
-  - Progressive telescopic slabs (`1–100: ₹3.96`, `101–300: ₹10.80`, `301–500: ₹15.03`, `500+: ₹17.53/kWh`), separate Wheeling Charge (`₹1.60/kWh`), Single-Phase (`₹130/mo`) & Three-Phase (`₹435/mo`) fixed charges, optional `₹10/mo` Municipal Corporation supplement, editable slab/month FAC, and **16% Maharashtra Electricity Duty**.
-  - Optional **Time-of-Day (ToD) Solar-Hour Rebate (`09:00–17:00 IST`, `-₹0.85/kWh`)** toggle (`OFF` by default for standard meters), **Household Baseline Slab Mode**, and **Printed Bill Reconciliation Helper**.
+👉 **[Download Latest Windows Build (`.zip`)](https://dasarwarshubham.github.io/WattScope/)** — _No Python installation required._
 
 ---
 
-## Prerequisites & Installation
+## ✨ Key Features
 
-### 1. Windows 11 Sensor Driver (`PawnIO`)
+- **Live System Tray Wattage Badge & Quick Flyout:** Color-coded real-time numeric wattage icon (`W`) in the Windows notification area, an optional draggable **Floating Mini-Pill**, and a one-click flyout showing CPU/GPU/Monitor power breakdown, live burn rate (`₹/hr`), CPU Eco/Balanced/Turbo power profiles, and a session stopwatch.
+- **Hardware Sensor Telemetry (Zero Double-Counting):** Reads Intel/AMD CPU Package power via `LibreHardwareMonitorLib` (`PawnIO` driver) and NVIDIA GPU power via `NVML` (`pynvml`), automatically excluding sub-component sensors (`CPU Cores`, `iGPU`) so watts are never counted twice. Falls back gracefully to a load-calibrated TDP model when MSR sensors are unavailable.
+- **Per-Application Power Hogs:** Samples foreground window focus and per-process CPU/GPU deltas every second to attribute active energy consumption (`kWh`) and electricity cost (`₹`) to individual applications while isolating background OS overhead.
+- **Progressive Slab Electricity Billing Engine:** Supports telescopic energy slabs, wheeling charges, single-phase / three-phase fixed charges, electricity duty, daytime solar rebates, and **Standalone vs. Marginal** cost modeling (defaulting to Maharashtra MSEDCL LT-I(B) FY 2026–27 tariff rules, with editable slabs for any state or utility).
+- **Adjustable Live & Historical Charts:** Real-time IST (`Asia/Kolkata`) scrolling power chart with `60 sec` / `5 min` / `15 min` windows, draggable `QSplitter` resize handles, daily/monthly bar charts, CSV export, and a **GPU Upgrade Cost Simulator**.
+- **Local-First SQLite Storage:** Stores second-level telemetry, hourly rollups, and per-app usage atomically in `%APPDATA%\PCPowerTracker\power_usage.db` with automatic retention cleanup.
 
-On Windows 11, reading Intel/AMD RAPL processor wattage registers requires the signed open-source **PawnIO** driver. Install it once from an Administrator Command Prompt or PowerShell:
+---
 
-```bat
-winget install PawnIO
-```
+## 🚀 Quick Start (Standalone Windows `.exe`)
+
+1. Open the **[WattScope Download Page](https://dasarwarshubham.github.io/WattScope/)** and click **Download for Windows (x64 .zip)**.
+2. Extract `PCPowerTracker-win64.zip` to a folder (for example, `C:\Apps\PCPowerTracker\`).
+3. _(Recommended for exact Intel/AMD CPU Package wattage on Windows 11)_ Install the signed **PawnIO** kernel driver once in an Administrator terminal:
+   ```bat
+   winget install PawnIO
+   ```
