@@ -140,11 +140,11 @@
     <script>
       const baseRepo = `https://github.com/${GITHUB_USER}/${REPO_NAME}`;
       document.getElementById("dl-btn").href =
-        `${baseRepo}/releases/latest/download/${ASSET_NAME}`;
+        `${baseRepo}/releases/tag/latest/download/${ASSET_NAME}`;
       document.getElementById("repo-btn").href = baseRepo;
 
       fetch(
-        `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/releases/latest`,
+        `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/releases/tag/latest`,
       )
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
